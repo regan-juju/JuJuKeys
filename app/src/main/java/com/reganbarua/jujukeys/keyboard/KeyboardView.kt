@@ -508,8 +508,8 @@ private fun RowScope.NumKey(text: String, actions: KeyboardActions, color: Color
 @Composable
 private fun SymbolPage(more: Boolean, bangla: Boolean, enterLabel: String, actions: KeyboardActions, preview: KeyPreview) {
     val digits = if (bangla) "১২৩৪৫৬৭৮৯০" else "1234567890"
-    val r1 = if (more) "~ ` | • √ π ÷ × ¶ ∆".split(' ') else digits.map { it.toString() }
-    val r2 = if (more) "£ € ¥ ^ ° = { } \\ %".split(' ') else "@ # ৳ _ & - + ( ) /".split(' ')
+    val r1 = if (more) "~ ` | • √ π ÷ × ¶ ^".split(' ') else digits.map { it.toString() }
+    val r2 = if (more) "£ € ¥ _ ° = { } \\ %".split(' ') else "@ # ৳ $ & - + ( ) /".split(' ')
     val r3 = if (more) "© ® ™ ✓ [ ] < >".split(' ') else "* \" ' : ; ! ?".split(' ')
     KeyRow { r1.forEachIndexed { i, t -> SymKey(t, actions, preview, color = IosColors.keyOr(i, IosColors.key)) } }
     KeyRow { r2.forEachIndexed { i, t -> SymKey(t, actions, preview, color = IosColors.keyOr(i, IosColors.key)) } }
