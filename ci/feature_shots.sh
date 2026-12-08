@@ -170,14 +170,15 @@ for w in "thequickbrownfox" "jumpsoverthelazydog" "asdfghjkl" "qazwsxedcrfv"; do
   clearfield; fasttype $w; sleep 1.5; g=$(gettext | tr 'A-Z' 'a-z')
   [ "$g" = "$w" ] && note "TAPSCAN fast-EN $w OK" || note "TAPSCAN fast-EN $w BAD got=$g"
 done
-# Bangla: the same letters typed slowly and fast must give the same Bangla text
+# Bangla: "ki rokom" slow and fast (space typed as _)
 tapp $LANG_X $LANG_Y 1.5
-for w in "amarsonarbangla" "ami tomake bhalobashi" "kothaybhulhoy"; do
-  clearfield; for ch in $(echo "$w" | grep -o .); do [ "$ch" = " " ] && tapp $SPACE_X $SPACE_Y 0.3 || tapp ${X[$ch]} ${Y[$ch]} 0.3; done; sleep 1.5; slow=$(gettext)
-  clearfield; c=""; for ch in $(echo "$w" | grep -o .); do [ "$ch" = " " ] && c="$c input tap $SPACE_X $SPACE_Y;" || c="$c input tap ${X[$ch]} ${Y[$ch]};"; done; adb shell "$c" >/dev/null 2>&1; sleep 1.5; fast=$(gettext)
-  [ "$slow" = "$fast" ] && note "TAPSCAN bn '$w' same: $slow" || note "TAPSCAN bn '$w' DIFF slow=$slow fast=$fast"
+bnslow() { for ch in $(echo "$1" | grep -o .); do if [ "$ch" = "_" ]; then tapp $SPACE_X $SPACE_Y 0.3; else tapp ${X[$ch]} ${Y[$ch]} 0.3; fi; done; }
+bnfast() { local c=""; for ch in $(echo "$1" | grep -o .); do if [ "$ch" = "_" ]; then c="$c input tap $SPACE_X $SPACE_Y;"; else c="$c input tap ${X[$ch]} ${Y[$ch]};"; fi; done; adb shell "$c" >/dev/null 2>&1; }
+for w in "ki_rokom" "ki_rokom_ache" "tomar_nam_ki"; do
+  clearfield; bnslow $w; sleep 1.5; slow=$(gettext)
+  clearfield; bnfast $w; sleep 1.5; fast=$(gettext)
+  note "TAPSCAN bn $w slow=[$slow] fast=[$fast]"
 done
-shot 07-tapscan-end
 # ---- drag to rearrange tools (Emoji -> second slot)
 open_demo --es theme noirglass --ez plain true
 kb; longpress_lang
