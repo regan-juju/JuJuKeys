@@ -160,16 +160,23 @@ if fieldtext | grep -qP '[^\x00-\x7F]'; then note "TAPSCAN: Bangla active -> swi
 kb
 clearfield() { sh input keycombination 113 29; sleep 0.3; sh input keyevent KEYCODE_DEL; sleep 0.3; }
 ALL=qwertyuiopasdfghjklzxcvbnm
-BAD=0; TOTAL=0
-for off in "0 0" "-24 0" "24 0" "0 -38" "0 38" "-24 38" "24 -38" "-24 -38" "24 38"; do
-  set -- $off; dx=$1; dy=$2; got=""
-  clearfield
-  for ch in $(echo $ALL | grep -o .); do sh input tap $((${X[$ch]}+dx)) $((${Y[$ch]}+dy)); sleep 0.25; done
-  sleep 1; got=$(fieldtext | sed 's/ text="//; s/"$//' | tr 'A-Z' 'a-z')
-  TOTAL=$((TOTAL+1)); [ "$got" = "$ALL" ] || BAD=$((BAD+1))
-  note "TAPSCAN dx=$dx dy=$dy want=$ALL got=$got"
+fasttype() { local c=""; for ch in $(echo "$1" | grep -o .); do c="$c input tap ${X[$ch]} ${Y[$ch]};"; done; adb shell "$c" >/dev/null 2>&1; }
+gettext() { fieldtext | sed 's/ text="//; s/"$//'; }
+for rep in 1 2 3; do
+  clearfield; fasttype $ALL; sleep 1.5; g=$(gettext | tr 'A-Z' 'a-z')
+  [ "$g" = "$ALL" ] && note "TAPSCAN fast-EN $rep OK" || note "TAPSCAN fast-EN $rep BAD want=$ALL got=$g"
 done
-note "TAPSCAN result: $BAD of $TOTAL patterns differ"
+for w in "thequickbrownfox" "jumpsoverthelazydog" "asdfghjkl" "qazwsxedcrfv"; do
+  clearfield; fasttype $w; sleep 1.5; g=$(gettext | tr 'A-Z' 'a-z')
+  [ "$g" = "$w" ] && note "TAPSCAN fast-EN $w OK" || note "TAPSCAN fast-EN $w BAD got=$g"
+done
+# Bangla: the same letters typed slowly and fast must give the same Bangla text
+tapp $LANG_X $LANG_Y 1.5
+for w in "amarsonarbangla" "ami tomake bhalobashi" "kothaybhulhoy"; do
+  clearfield; for ch in $(echo "$w" | grep -o .); do [ "$ch" = " " ] && tapp $SPACE_X $SPACE_Y 0.3 || tapp ${X[$ch]} ${Y[$ch]} 0.3; done; sleep 1.5; slow=$(gettext)
+  clearfield; c=""; for ch in $(echo "$w" | grep -o .); do [ "$ch" = " " ] && c="$c input tap $SPACE_X $SPACE_Y;" || c="$c input tap ${X[$ch]} ${Y[$ch]};"; done; adb shell "$c" >/dev/null 2>&1; sleep 1.5; fast=$(gettext)
+  [ "$slow" = "$fast" ] && note "TAPSCAN bn '$w' same: $slow" || note "TAPSCAN bn '$w' DIFF slow=$slow fast=$fast"
+done
 shot 07-tapscan-end
 # ---- drag to rearrange tools (Emoji -> second slot)
 open_demo --es theme noirglass --ez plain true
