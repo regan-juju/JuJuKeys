@@ -153,6 +153,21 @@ sh input tap 400 205; sleep 4
 shot 12-reopened
 note "password field after keyboard reopened (expect 10 dots): $(fieldtext)"
 sh logcat -d -t 600 | grep -iE "jujukeys|AndroidRuntime|FATAL" | tail -60 > shots/api${API}-log.txt
+# ---- tap accuracy: every letter, aimed at its centre and at spots inside the drawn key
+open_demo --es theme noirglass --ez plain true
+kb; tapp $LANG_X $LANG_Y 1.5; kb
+ALL=qwertyuiopasdfghjklzxcvbnm
+BAD=0; TOTAL=0
+for off in "0 0" "-24 0" "24 0" "0 -38" "0 38" "-24 38" "24 -38" "-24 -38" "24 38"; do
+  set -- $off; dx=$1; dy=$2; got=""
+  sh input keyevent KEYCODE_MOVE_END; for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do sh input keyevent KEYCODE_DEL >/dev/null; done
+  for ch in $(echo $ALL | grep -o .); do sh input tap $((${X[$ch]}+dx)) $((${Y[$ch]}+dy)); sleep 0.25; done
+  sleep 1; got=$(fieldtext | sed 's/ text="//; s/"$//' | tr 'A-Z' 'a-z')
+  TOTAL=$((TOTAL+1)); [ "$got" = "$ALL" ] || BAD=$((BAD+1))
+  note "TAPSCAN dx=$dx dy=$dy want=$ALL got=$got"
+done
+note "TAPSCAN result: $BAD of $TOTAL patterns differ"
+shot 07-tapscan-end
 # ---- drag to rearrange tools (Emoji -> second slot)
 open_demo --es theme noirglass --ez plain true
 kb; longpress_lang
